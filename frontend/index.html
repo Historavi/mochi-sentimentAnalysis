@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentiLoop – Mochi, Kucing Penjaga Komentar</title>
+  <meta name="description" content="Analisis sentimen positif dan negatif pada ulasan aplikasi.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'>🐱</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <style>
+    /* Streamlit mematikan scroll bingkai, jadi body yang di-scroll. */
+    html { height: 100%; overflow: hidden; }
+    body { height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="#home" class="logo" aria-label="SentiLoop"><i data-lucide="cat"></i></a>
+  <div class="links"><a href="#demo">Coba</a><a href="#batch">Batch</a><a href="#mood">Suasana</a></div>
+</nav>
+
+<header id="home" class="hero">
+  <div class="particles" id="particles" aria-hidden="true"></div>
+  <div class="copy">
+    <h1 class="load" style="--d:.1s">MOCHI<br><span>AI ANALYZER</span></h1>
+    <p class="sub load" style="--d:.3s">Mochi menjaga kolom komentarmu. Dia membaca ulasan dan bereaksi sesuai prediksi sentimennya.</p>
+    <div class="cta load" style="--d:.45s">
+      <a href="#demo" class="btn dark">Coba Gratis</a>
+      <a href="#mood" class="btn ghost">Lihat Mochi Berpikir <i data-lucide="chevron-right"></i></a>
+    </div>
+    <p class="stats load" style="--d:.6s">Powered by XLM-RoBERTa</p>
+  </div>
+
+</header>
+
+<section class="section" id="demo">
+  <h2 class="reveal">Tulis komentar.<br>Lihat Mochi bereaksi.</h2>
+  <form id="form" class="term reveal" autocomplete="off">
+    <label for="text" class="small">&gt; komentar_pengguna</label>
+    <textarea id="text" rows="4" maxlength="1000" placeholder="Contoh: Ceritanya seru banget, aku suka!" required></textarea>
+    <div class="row"><span class="small"><span id="count">0</span>/1000</span><button class="btn dark" id="submit" type="submit"><i data-lucide="wand-2"></i><span>Analisis</span></button></div>
+  </form>
+  <div class="stage" id="stage" data-mood="neutral">
+    <div class="bubble" id="bubble"><span id="say"></span><i class="cur"></i></div>
+    <div class="hearts" id="hearts"></div>
+    <svg class="cat" viewBox="0 0 220 190" role="button" tabindex="0" aria-label="Kucing Mochi, klik untuk mengelus">
+      <defs>
+        <pattern id="lines" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="2.2" fill="#111"/></pattern>
+        <clipPath id="cc"><ellipse cx="108" cy="140" rx="62" ry="38"/><ellipse cx="108" cy="92" rx="58" ry="46"/><path d="M58 70 L56 28 L90 52Z"/><path d="M158 70 L160 28 L126 52Z"/></clipPath>
+      </defs>
+      <ellipse cx="110" cy="182" rx="70" ry="6" fill="#000" opacity=".12"/>
+      <g class="tail"><path d="M168 150 C205 140 205 100 184 90" fill="none" stroke="#f7f7f7" stroke-width="14" stroke-linecap="round"/><path d="M168 150 C205 140 205 100 184 90" fill="none" stroke="#111" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 6" opacity=".85"/></g>
+      <g class="body">
+        <g class="ears"><path class="earL" d="M58 70 L56 28 L90 52Z" fill="#fafafa"/><path class="earR" d="M158 70 L160 28 L126 52Z" fill="#fafafa"/></g>
+        <ellipse cx="108" cy="140" rx="62" ry="38" fill="#f4f4f4"/>
+        <ellipse cx="108" cy="92" rx="58" ry="46" fill="#fcfcfc"/>
+        <rect x="0" y="0" width="220" height="190" fill="url(#lines)" clip-path="url(#cc)" opacity=".8"/>
+        <g class="face">
+          <g class="eyes n"><circle cx="82" cy="94" r="9" fill="#111"/><circle cx="134" cy="94" r="9" fill="#111"/><circle cx="79" cy="91" r="2.5" fill="#fff"/><circle cx="131" cy="91" r="2.5" fill="#fff"/></g>
+          <g class="eyes h"><path d="M72 98 Q82 84 92 98" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M124 98 Q134 84 144 98" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/></g>
+          <g class="eyes s"><ellipse cx="82" cy="96" rx="9" ry="10" fill="#111"/><ellipse cx="134" cy="96" rx="9" ry="10" fill="#111"/><circle cx="79" cy="92" r="3.5" fill="#fff"/><circle cx="131" cy="92" r="3.5" fill="#fff"/><path d="M70 82 L92 88M146 82 L124 88" stroke="#111" stroke-width="4" stroke-linecap="round"/><path class="tear" d="M90 108 q-4 8 0 11 q4 -3 0 -11z" fill="#111"/></g>
+          <path d="M104 108 h8 l-4 5z" fill="#111"/>
+          <path class="m n" d="M98 118 Q104 124 108 118 Q112 124 118 118" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+          <path class="m h" d="M96 117 Q108 134 120 117Z" fill="#111"/>
+          <path class="m s" d="M98 124 Q108 114 118 124" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M60 106 h-22M60 112 l-20 6M156 106 h22M156 112 l20 6" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse class="blush" cx="66" cy="112" rx="10" ry="5.5"/><ellipse class="blush" cx="150" cy="112" rx="10" ry="5.5"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="tools">
+    <button type="button" class="btn mini" id="sound" aria-pressed="false"><i data-lucide="volume-x"></i><span>Suara: mati</span></button>
+    <span class="small">Klik Mochi untuk mengelusnya</span>
+  </div>
+  <div id="result" class="mcard" hidden aria-live="polite">
+    <div class="mc-head"><span><i data-lucide="gauge"></i> SCORE_METER.sys</span><span class="small">XLM-RoBERTa</span></div>
+    <div class="mc-body">
+      <div class="mc-top">
+        <p class="score"><b id="r-score">0</b><span>/100</span></p>
+        <div class="mc-side"><span id="r-label" class="badge">–</span><p class="small" id="r-pol">Polaritas: 0.00</p></div>
+      </div>
+      <div class="mc-row"><span class="cap">SKALA SEGMEN</span><span class="small" id="r-conf"></span></div>
+      <div class="seg" id="r-seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="small note">Skor 0–100 menunjukkan arah sentimen. Dua batang menunjukkan probabilitas Positif dan Negatif dari model.</p>
+      <div class="bars">
+        <div class="bar" data-k="pos"><span>Positif</span><div class="track"><div></div></div><b>0%</b></div>
+        <div class="bar" data-k="neg"><span>Negatif</span><div class="track"><div></div></div><b>0%</b></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn mini" id="copy"><i data-lucide="copy"></i><span>Salin</span></button>
+        <button type="button" class="btn mini" id="share"><i data-lucide="share-2"></i><span>Bagikan</span></button>
+      </div>
+    </div>
+  </div>
+  <p id="error" class="small error" role="alert" hidden></p>
+</section>
+
+<section class="section" id="batch">
+  <h2 class="reveal">Banyak ulasan sekaligus.<br>Unggah file, lihat ringkasannya.</h2>
+  <div class="term reveal" id="batch-box">
+    <span class="small">&gt; unggah_file (.csv, .xlsx, .xls)</span>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih atau seret file CSV atau Excel">
+      <i data-lucide="upload"></i>
+      <p id="drop-msg">Seret file ke sini atau klik untuk memilih</p>
+      <p class="small">Maksimal 500 ulasan dan 2 MB. Kolom teks dikenali otomatis.</p>
+      <input type="file" id="file" accept=".csv,.xlsx,.xls" hidden>
+    </div>
+    <div class="b-opts" id="b-opts" hidden>
+      <label class="small" for="col">Kolom teks</label>
+      <select id="col"></select>
+      <span class="small" id="b-info" aria-live="polite"></span>
+    </div>
+    <div class="b-actions">
+      <span class="b-left">
+        <button type="button" class="btn mini" id="sample-btn" data-url="sample_reviews.csv"><i data-lucide="file-text"></i><span>Pakai data sampel</span></button>
+        <a class="small" href="sample_reviews.csv" download>Unduh sampel</a>
+      </span>
+      <button type="button" class="btn dark" id="b-run" disabled><i data-lucide="wand-2"></i><span>Analisis file</span></button>
+    </div>
+    <div class="prog" id="b-prog" hidden aria-live="polite">
+      <div class="track"><div id="b-bar"></div></div><span class="small" id="b-ptext"></span>
+    </div>
+  </div>
+  <p id="b-error" class="small error" hidden role="alert"></p>
+
+  <div id="b-result" hidden>
+    <div class="sgrid" id="b-stats"></div>
+    <div class="dash">
+      <div class="panel">
+        <div class="p-head"><span>DISTRIBUSI.chart</span><span class="small" id="b-total"></span></div>
+        <div class="p-body chart"><div class="donut" id="donut"></div><ul class="legend" id="legend"></ul></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><span>JUMLAH_ULASAN.bar</span></div>
+        <div class="p-body hbars" id="hbars"></div>
+      </div>
+    </div>
+    <div class="dash">
+      <div class="panel">
+        <div class="p-head ok"><span>WORDCLOUD_POSITIF</span><span class="small" id="wc-pos-n"></span></div>
+        <div class="p-body"><div class="cloud" id="cloud-pos" role="img" aria-label="Kata yang sering muncul di ulasan positif"></div></div>
+      </div>
+      <div class="panel">
+        <div class="p-head bad"><span>WORDCLOUD_NEGATIF</span><span class="small" id="wc-neg-n"></span></div>
+        <div class="p-body"><div class="cloud" id="cloud-neg" role="img" aria-label="Kata yang sering muncul di ulasan negatif"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><span>HASIL_PREDIKSI.csv</span><span class="small" id="t-count"></span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Ulasan</th><th>Sentimen</th><th>Keyakinan</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="tbar">
+        <span><label class="small" for="flt">Tampilkan </label>
+          <select id="flt"><option value="all">Semua</option><option value="0">Positif</option><option value="1">Negatif</option></select></span>
+        <span class="pager">
+          <button type="button" class="btn mini" id="prev" aria-label="Halaman sebelumnya"><i data-lucide="chevron-left"></i></button>
+          <span class="small" id="pg">Hal 1/1</span>
+          <button type="button" class="btn mini" id="next" aria-label="Halaman berikutnya"><i data-lucide="chevron-right"></i></button>
+        </span>
+        <span class="pager">
+          <button type="button" class="btn mini" id="cp"><i data-lucide="copy"></i><span>Salin CSV</span></button>
+          <button type="button" class="btn dark mini" id="dl"><i data-lucide="download"></i><span>Download Hasil (CSV)</span></button>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mood">
+  <h2 class="reveal">Reaksi Mochi</h2>
+  <div class="moods">
+    <button class="mood reveal" data-m="happy"><i data-lucide="heart"></i><h3>Senang</h3><p>Komentar positif. Mochi tersenyum dan hati melayang.</p></button>
+    <button class="mood reveal" data-m="neutral" style="--d:.1s"><i data-lucide="meh"></i><h3>Menunggu</h3><p>Mochi duduk tenang sebelum ulasan dianalisis.</p></button>
+    <button class="mood reveal" data-m="sad" style="--d:.2s"><i data-lucide="frown"></i><h3>Sedih</h3><p>Model memprediksi sentimen negatif. Mochi menunduk dan menangis.</p></button>
+  </div>
+</section>
+
+<section class="section" id="fitur">
+  <div class="feats">
+    <div class="reveal"><i data-lucide="shield-check"></i><h3>Filter kata kasar</h3><p>Terdeteksi langsung saat kamu mengetik.</p></div>
+    <div class="reveal" style="--d:.1s"><i data-lucide="database"></i><h3>Dilatih dari ulasan iQIYI</h3><p>Model transformer XLM-RoBERTa (falpale/xlmr-iqiyi-sentiment) dilatih dengan 59.154 ulasan iQIYI.</p></div>
+    <div class="reveal" style="--d:.2s"><i data-lucide="gauge"></i><h3>Skor keyakinan</h3><p>Lihat seberapa yakin modelnya.</p></div>
+  </div>
+</section>
+
+<footer class="footer" id="kontak"><p class="small">© 2026 SentiLoop. Semua hak dilindungi.</p><p class="small"><a href="#">Privasi</a> <a href="#">Ketentuan</a> <a href="#">Kontak</a></p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="bridge.js"></script>
+<script src="script.js?v=2"></script>
+<script src="batch.js"></script>
+</body>
+</html>
